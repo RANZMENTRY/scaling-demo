@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Scaling Demo</title>
+  <style>
+    body { font-family: sans-serif; padding: 2em; }
+    button { margin-right: 1em; }
+    #result { margin-top: 2em; }
+  </style>
+</head>
+<body>
+  <h1>Scaling Demo</h1>
+  <button id="ping">Ping 1x</button>
+  <button id="burst">Burst 20x</button>
+  <div id="result"></div>
+
+  <script>
+    const resultDiv = document.getElementById('result');
+
+    document.getElementById('ping').onclick = async () => {
+      resultDiv.innerHTML = 'Sending 1 request...';
+      const res = await fetch('/api/slow');
+      const data = await res.json();
+      resultDiv.innerHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+    };
+
+    document.getElementById('burst').onclick = async () => {
+      resultDiv.innerHTML = 'Sending 20 parallel requests...';
+      const requests = Array.from({length: 20}, () => fetch('/api/slow').then(r => r.json()));
+      const results = await Promise.all(requests);
+      resultDiv.innerHTML = `<pre>${JSON.stringify(results, null, 2)}</pre>`;
+    };
+  </script>
+</body>
+</html>
